@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.patches import Wedge
 import joblib
 import os
 import sys
@@ -50,6 +51,7 @@ logo_col1, logo_col2, logo_col3 = st.sidebar.columns([1, 2, 1])
 
 with logo_col2:
     st.image("churnguard_logo.png", width=90)
+
 
 # Center and enlarge the ChurnGuard name
 st.sidebar.markdown("""
@@ -564,15 +566,96 @@ elif page == "👤Predict Churn":
        yes_index = list(churn_pipeline.classes_).index("Yes")
        churn_probability = probabilities[yes_index] * 100
 
-        # Display result
-       st.subheader("Prediction Result")
+       st.markdown("---")
+       with st.container(key="prediction_result"):
+           result_col1, result_col2, result_col3 = st.columns([1.5, 0.8, 0.9])
+          
 
-       if prediction == "Yes":
-          st.error("⚠️ This customer is likely to churn.")
-       else:
-          st.success("✅ This customer is likely to stay.")
+           with result_col1:
 
-       st.metric("Churn Probability", f"{churn_probability:.2f}%")
+               st.markdown("### ✅ Prediction Result")
+
+               st.markdown( f"### Churn Probability: **{churn_probability:.2f}%**")
+
+               if prediction == "Yes":
+                   st.error("⚠️ Customer is likely to CHURN")
+                   st.markdown("""
+                          <style>
+                            .st-key-prediction_result {
+                                                       background-color: #FEECEC;
+                                                       border: 1px solid #F5B7B7;
+                                                       border-radius: 16px;
+                                                       padding: 20px;
+                                                       margin-top: 15px;
+                                                      }
+                          </style>
+                                             """, unsafe_allow_html=True)
+               else:
+                    st.markdown("""
+                          <style>
+                            .st-key-prediction_result {
+                                                       background-color: #F0FDF4;
+                                                       border: 1px solid #BBF7D0;
+                                                       border-radius: 16px;
+                                                       padding: 20px;
+                                                       margin-top: 15px;
+                                                      }
+                          </style>
+                                             """, unsafe_allow_html=True)
+                    st.success("✅ Customer is likely to STAY")
+
+           with result_col2:
+                #Speedometer Gauge
+                fig_gauge, ax_gauge = plt.subplots(figsize=(4, 2.5))
+                #Background semicircle
+                background = Wedge( (0,0),1,0,180,width=0.22,facecolor="#E5E7EB")
+                ax_gauge.add_patch(background)
+
+                #Blue Progress Semicircle
+                progress_angle = churn_probability*1.8
+                progress = Wedge((0,0),1,180 - progress_angle,180,width=0.22,facecolor="#2563EB")
+
+                ax_gauge.add_patch(progress)
+                # Scale labels
+                ax_gauge.text(
+                            -0.90, -0.08, "0",
+                             ha="center",
+                             va="top",
+                             fontsize=11
+                              )
+
+                ax_gauge.text(
+                          0.90, -0.08, "100",
+                          ha="center",
+                          va="top",
+                          fontsize=11
+                           )
+                #Display Percentage
+                ax_gauge.text(
+                             0, 0.15,
+                             f"{churn_probability:.1f}%",
+                             ha="center",
+                             va="center",
+                             fontsize=22,
+                             fontweight="bold"
+                              )
+               
+                #Hide the bottom half
+                ax_gauge.set_xlim(-1.15,1.15)
+                ax_gauge.set_ylim(-0.1, 1.15)
+                ax_gauge.set_aspect("equal")
+                ax_gauge.axis("off")
+
+                st.pyplot(fig_gauge, use_container_width=True)
+                plt.close(fig_gauge)
+
+           with result_col3:
+
+                  st.markdown("### ℹ️ What this means?")
+
+                  st.info(f"There is a {churn_probability:.2f}% estimated ""chance that this customer will churn in the future.")
         
 else:
-    st.title("Model Performance")
+    st.title("📊Model Performance")
+    st.caption("Evaluate our churn prediction model")
+    st.markdown("---")
