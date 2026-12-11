@@ -254,6 +254,18 @@ st.markdown("""
 .yellowmp-icon { background: #ede9fe; }
 .lightgreymp-icon{background: #FFF5F7;}
 
+.st-key-predict_button button {
+
+       background-color: #2563EB;
+       color: white;
+       border: none;
+       border-radius: 8px;
+       font-weight:600;
+       }
+.st-key-predict_button button:hover {
+background-color: #1D4ED8;
+color: white;
+}
 
 </style>
 """, unsafe_allow_html=True)
@@ -320,7 +332,7 @@ if page == "🏠Dashboard":
     with col_d_1:
         with st.container(border=True):
           st.markdown('<div class="chart-card">',unsafe_allow_html=True)
-          st.subheader("📊Customer Churn Distribution")
+          st.markdown("""<h3 style="padding-top:0px; margin-top:-20px; font-size:40px;">📊Customer Churn Distribution</h3>""",unsafe_allow_html=True)
 
           churn_counts = df["Churn"].value_counts()
 
@@ -357,7 +369,7 @@ if page == "🏠Dashboard":
     with col_d_2:
         with st.container(border=True):
            st.markdown('<div class="chart-card">',unsafe_allow_html=True)
-           st.subheader("📈Churn by Contract Type")
+           st.markdown("""<h3 style="padding-top:0px; margin-top:-20px; font-size:40px;">📈Churn by Contract Typen</h3>""",unsafe_allow_html=True)
 
            df["ChurnFlag"] = (df["Churn"] == "Yes").astype(int)
 
@@ -470,11 +482,11 @@ if page == "🏠Dashboard":
 elif page == "👤Predict Churn":
 
     st.title("🔮 Predict Customer Churn")
-    st.caption("Enter customer details to estimate the likelihood of churn.")
+    st.markdown("""<h3>Enter customer details to estimate the likelihood of churn</h3>""",unsafe_allow_html=True)
 
     st.markdown("---")
 
-    st.subheader("👤 Customer Information")
+    st.markdown("""<h3 style="margin-top:-30px;">👤 Customer Information</h3>""",unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
@@ -485,8 +497,6 @@ elif page == "👤Predict Churn":
 
         senior_citizen = st.selectbox("Senior Citizen", ["No", "Yes"])
 
-        partner = st.selectbox("Partner", ["No", "Yes"])
-
         dependents = st.selectbox("Dependents", ["No", "Yes"])
 
         tenure = st.number_input(
@@ -495,58 +505,16 @@ elif page == "👤Predict Churn":
             max_value=72,
             value=12
         )
-
-        phone_service = st.selectbox("Phone Service", ["Yes", "No"])
-
-        multiple_lines = st.selectbox(
-            "Multiple Lines",
-            ["No", "Yes", "No phone service"]
-        )
-
-        internet_service = st.selectbox(
-            "Internet Service",
-            ["DSL", "Fiber optic", "No"]
-        )
-
-        online_security = st.selectbox(
-            "Online Security",
-            ["Yes", "No", "No internet service"]
-        )
         monthly_charges = st.number_input(
         "Monthly Charges ($)",
         min_value=0.0,
         value=50.0,
         step=1.0
              )
+        total_services = st.selectbox("Total Services",[0,1,2,3,4,5,6])
 
     # RIGHT COLUMN
     with col2:
-
-        online_backup = st.selectbox(
-            "Online Backup",
-            ["Yes", "No", "No internet service"]
-        )
-
-        device_protection = st.selectbox(
-            "Device Protection",
-            ["Yes", "No", "No internet service"]
-        )
-
-        tech_support = st.selectbox(
-            "Tech Support",
-            ["Yes", "No", "No internet service"]
-        )
-
-        streaming_tv = st.selectbox(
-            "Streaming TV",
-            ["Yes", "No", "No internet service"]
-        )
-
-        streaming_movies = st.selectbox(
-            "Streaming Movies",
-            ["Yes", "No", "No internet service"]
-        )
-
         contract = st.selectbox(
             "Contract",
             ["Month-to-month", "One year", "Two year"]
@@ -556,6 +524,11 @@ elif page == "👤Predict Churn":
             "Paperless Billing",
             ["Yes", "No"]
         )
+        internet_service = st.selectbox(
+            "Internet Service",
+            ["DSL", "Fiber optic", "No"]
+        )
+        phone_service = st.selectbox("Phone Service", ["Yes", "No"])
 
         payment_method = st.selectbox(
             "Payment Method",
@@ -567,12 +540,6 @@ elif page == "👤Predict Churn":
             ]
         )
 
-        monthly_charges = st.number_input(
-            "Monthly Charges",
-            min_value=0.0,
-            value=50.0
-        )
-
         total_charges = st.number_input(
             "Total Charges",
             min_value=0.0,
@@ -580,32 +547,23 @@ elif page == "👤Predict Churn":
         )
     st.markdown("<br>",unsafe_allow_html=True)
 
-    if st.button("Predict Churn", use_container_width=True):
+    if st.button("▷ Predict Churn", use_container_width=True,key="predict_button"):
 
        customer_data = pd.DataFrame({
              "gender": [gender],
              "SeniorCitizen": [1 if senior_citizen == "Yes" else 0],
-             "Partner": [partner],
              "Dependents": [dependents],
              "tenure": [tenure],
              "PhoneService": [phone_service],
-             "MultipleLines": [multiple_lines],
-             "InternetService": [internet_service],
-             "OnlineSecurity": [online_security],
-             "OnlineBackup": [online_backup],
-             "DeviceProtection": [device_protection],
-             "TechSupport": [tech_support],
-             "StreamingTV": [streaming_tv],
-             "StreamingMovies": [streaming_movies],
+             "InternetService":[internet_service],
              "Contract": [contract],
              "PaperlessBilling": [paperless_billing],
              "PaymentMethod": [payment_method],
              "MonthlyCharges": [monthly_charges],
-             "TotalCharges": [total_charges]
+             "TotalCharges": [total_charges],
+             "TotalServices":[total_services]
                 } )
 
-       st.subheader("Customer Input Preview")
-       st.dataframe(customer_data)
         # Generate prediction
        prediction = churn_pipeline.predict(customer_data)[0]
 
@@ -616,7 +574,6 @@ elif page == "👤Predict Churn":
        yes_index = list(churn_pipeline.classes_).index("Yes")
        churn_probability = probabilities[yes_index] * 100
 
-       st.markdown("---")
        with st.container(key="prediction_result"):
            result_col1, result_col2, result_col3 = st.columns([1.5, 0.8, 0.9])
           
@@ -713,11 +670,11 @@ else:
 
  
     cards = [
-          ("🎯", "Accuracy","79.46", "bluemp-card", "purplemp-icon"),
-          ("✅", "Precision", "63.67%", "greenmp-card", "greenmp-icon"),
-          ("🔁", "Recall", "52.94%", "redmp-card", "redmp-icon"),
-          ("⭐", "F1-Score", "57.81%", "yellow-card", "yellowmp-icon"),
-          ("🏆","ROC-AUC","83.56","lightgreymp-card","lightgreymp-icon")
+          ("🎯", "Accuracy","80.67", "bluemp-card", "purplemp-icon"),
+          ("✅", "Precision", "66.24%", "greenmp-card", "greenmp-icon"),
+          ("🔁", "Recall", "55.61%", "redmp-card", "redmp-icon"),
+          ("⭐", "F1-Score", "60.47%", "yellow-card", "yellowmp-icon"),
+          ("🏆","ROC-AUC","83.73","lightgreymp-card","lightgreymp-icon")
             ]
 
     for col, card in zip([col1, col2, col3, col4,col5], cards):
@@ -824,7 +781,7 @@ else:
                     font-size: 17px;
                     color: #102041;
                                    ">
-                          Our model achieves <b>79.46% accuracy</b>
-                          with a strong <b>ROC-AUC of 83.56%</b>.
+                          Our model achieves   <b>   79.46% accuracy   </b>
+                            with a strong   <b> ROC-AUC of 83.56%</b>.
                            </div>
                        """, unsafe_allow_html=True)
