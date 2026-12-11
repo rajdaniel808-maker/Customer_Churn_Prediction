@@ -41,11 +41,11 @@ Logistic Regression was selected for the final prediction pipeline based on its 
 
 | Metric | Score |
 |---|---:|
-| Accuracy | 79.46% |
-| Precision | 63.67% |
-| Recall | 52.94% |
-| F1-Score | 57.81% |
-| ROC-AUC | 83.56% |
+| Accuracy | 80.67% |
+| Precision | 66.24% |
+| Recall | 55.61% |
+| F1-Score | 60.47% |
+| ROC-AUC | 83.73% |
 
 ## Application Features
 
