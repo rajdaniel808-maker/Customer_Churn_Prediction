@@ -126,10 +126,10 @@ streamlit run app.py
 ![Prediction Result](screenshots/predict_churn_prediction.png)
 
 ### Model Performance
-![Model Performance](screenshots/Model_Performance1.png)
+![Model Performance](screenshots/ModelPerformance1.png)
 
 ### Model Performance
-![Model Performance](screenshots/Model_Performance2.png)
+![Model Performance](screenshots/ModelPerformance2.png)
 
 ## Dataset
 
