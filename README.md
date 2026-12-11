@@ -114,6 +114,23 @@ cd app
 streamlit run app.py
 ```
 
+## 📸 Application Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Predict Churn
+![Predict Churn](screenshots/predict_churn.png)
+
+### Prediction Result
+![Prediction Result](screenshots/predict_churn_prediction.png)
+
+### Model Performance
+![Model Performance](screenshots/Model_Performance1.png)
+
+### Model Performance
+![Model Performance](screenshots/Model_Performance2.png)
+
 ## Dataset
 
 The project uses the IBM Telco Customer Churn dataset, containing customer information, subscribed services, account details and churn status.
