@@ -1,5 +1,7 @@
 import streamlit as st
 import pandas as pd
+import numpy as np
+import seaborn as sns
 import matplotlib.pyplot as plt
 from matplotlib.patches import Wedge
 import joblib
@@ -203,6 +205,54 @@ st.markdown("""
 .pink-icon { background: #ffe4e6; }
 .green-icon { background: #d1fae5; }
 .purple-icon { background: #ede9fe; }
+
+
+
+
+.mpkpi-card {
+    padding: 20px;
+    border-radius: 14px;
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid #e5e7eb;
+}
+
+.mpkpi-icon {
+    width: 70px;
+    height: 75px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+}
+
+.mpkpi-label {
+    font-size: 25px;
+    color: black;
+    font-weight: bold;
+}
+
+.mpkpi-value {
+    font-size: 27px;
+    font-weight: 700;
+    color: #172554;
+}
+
+.bluemp-card { background: #eff6ff; }
+.greenmp-card { background: #fff1f2; }
+.redmp-card { background: #ecfdf5; }
+.yellow-card { background: #f5f3ff; }
+.lightgreymp-card{background: DBEAFE;}
+
+.purplemp-icon { background: #dbeafe; }
+.greenmp-icon { background: #ffe4e6; }
+.redmp-icon { background: #d1fae5; }
+.yellowmp-icon { background: #ede9fe; }
+.lightgreymp-icon{background: #FFF5F7;}
 
 
 </style>
@@ -657,5 +707,124 @@ elif page == "👤Predict Churn":
         
 else:
     st.title("📊Model Performance")
-    st.caption("Evaluate our churn prediction model")
+    st.markdown("""<h3>Evaluate our churn prediction model</h3>""",unsafe_allow_html=True)
     st.markdown("---")
+    col1,col2,col3,col4,col5 = st.columns(5)
+
+ 
+    cards = [
+          ("🎯", "Accuracy","79.46", "bluemp-card", "purplemp-icon"),
+          ("✅", "Precision", "63.67%", "greenmp-card", "greenmp-icon"),
+          ("🔁", "Recall", "52.94%", "redmp-card", "redmp-icon"),
+          ("⭐", "F1-Score", "57.81%", "yellow-card", "yellowmp-icon"),
+          ("🏆","ROC-AUC","83.56","lightgreymp-card","lightgreymp-icon")
+            ]
+
+    for col, card in zip([col1, col2, col3, col4,col5], cards):
+       icon, label, value, card_color, icon_color = card
+
+       with col:
+          st.markdown(f"""
+          <div class="mpkpi-card {card_color}">
+            <div class="mpkpi-icon {icon_color}">{icon}</div>
+            <div>
+                <div class="mpkpi-label">{label}</div>
+                <div class="mpkpi-value">{value}</div>
+            </div>
+          </div>
+          """, unsafe_allow_html=True)
+
+    st.subheader("📊 Performance Comparison")
+
+    metrics = ["Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC"]
+
+    logistic_values = [80.53, 65.06, 57.75, 61.19, 83.59]
+    random_forest_values = [78.18, 61.06, 49.47, 54.65, 81.21]
+
+    x = np.arange(len(metrics))
+    width = 0.35
+
+    fig, ax = plt.subplots(figsize=(12, 5))
+
+    bars1 = ax.bar(
+        x - width/2,
+        logistic_values,
+        width,
+        label="Logistic Regression",
+        color="#2563EB"
+    )
+
+    bars2 = ax.bar(
+        x + width/2,
+        random_forest_values,
+        width,
+        label="Random Forest",
+        color="#F59E0B"
+    )
+
+    ax.set_ylabel("Performance (%)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(metrics)
+    ax.set_ylim(0, 100)
+    ax.legend()
+
+    ax.bar_label(bars1, fmt="%.1f%%", padding=3)
+    ax.bar_label(bars2, fmt="%.1f%%", padding=3)
+
+    ax.grid(axis="y", alpha=0.2)
+    ax.set_axisbelow(True)
+
+    st.pyplot(fig)
+    plt.close(fig)
+
+    col1_cm,col2_cm = st.columns([1,1])
+    with col1_cm:
+           with st.container(border=True):
+              st.subheader("🔷 Confusion Matrix")
+              cm_df = pd.read_csv(
+              os.path.join(
+                         project_root,
+                         "reports",
+                          "visualizations",
+                          "confusion_matrix.csv"
+                                  ),
+                              index_col=0
+                             )
+
+              fig, ax = plt.subplots(figsize=(4, 3), constrained_layout=True)
+
+              sns.heatmap(
+                      cm_df,
+                      annot=True,
+                      fmt="d",
+                      cmap="Blues",
+                      linewidths=1,
+                      linecolor="white",
+                      cbar_kws={"shrink":0.75},
+                      ax=ax
+                 )
+
+              ax.set_xlabel("Predicted Label")
+              ax.set_ylabel("Actual Label")
+
+              st.pyplot(fig,use_container_width=True)
+              plt.close(fig)
+    with col2_cm:
+        with st.container(border=True):
+           st.subheader("💡 Key Takeaway")
+
+           st.markdown("""
+                    <div style="
+                    background-color: #E8F1FF;
+                    padding: 30px;
+                    border-radius: 12px;
+                    min-height: 150px;
+                    display: flex;
+                    align-items: center;
+                    font-size: 17px;
+                    color: #102041;
+                                   ">
+                          Our model achieves <b>79.46% accuracy</b>
+                          with a strong <b>ROC-AUC of 83.56%</b>.
+                           </div>
+                       """, unsafe_allow_html=True)
