@@ -120,7 +120,7 @@ streamlit run app.py
 ![Dashboard](screenshots/dashboard.png)
 
 ### Predict Churn
-![Predict Churn](screenshots/predict_churn.png)
+![Predict Churn](screenshots/predictchurn.png)
 
 ### Prediction Result
 ![Prediction Result](screenshots/predict_churn_prediction.png)
